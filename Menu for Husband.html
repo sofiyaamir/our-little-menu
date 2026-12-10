@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Our Little Dinner Menu ❤️</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5eae0;
+    color: #604936;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: #fffaf5;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 8px 30px rgba(80,50,30,0.10);
+}
+
+.header {
+    text-align: center;
+    padding: 15px 0 25px;
+}
+
+.header .heart {
+    font-size: 40px;
+}
+
+.header h1 {
+    color: #80563e;
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.header p {
+    color: #a18470;
+    font-size: 14px;
+}
+
+.date {
+    text-align: center;
+    background: #f3e5d8;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+h3 {
+    color: #80563e;
+    margin-top: 25px;
+}
+
+.category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.category-btn {
+    border: 1px solid #dfc7b3;
+    background: white;
+    color: #80563e;
+    padding: 10px 13px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.category-btn.active {
+    background: #986b4c;
+    color: white;
+    border-color: #986b4c;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.dish {
+    background: white;
+    border: 2px solid #ead9ca;
+    border-radius: 15px;
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+    color: #594333;
+}
+
+.dish:hover {
+    border-color: #b98561;
+    transform: translateY(-3px);
+}
+
+.dish.selected {
+    background: #f4dfcd;
+    border: 2px solid #986b4c;
+}
+
+.dish-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.selection-label {
+    display: block;
+    font-size: 11px;
+    color: #986b4c;
+    margin-top: 6px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 15px;
+    border: 2px solid #ead9ca;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #a66d49;
+}
+
+.submit-btn, .reset-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 18px;
+}
+
+.submit-btn {
+    background: #986b4c;
+}
+
+.submit-btn:hover {
+    background: #80563e;
+}
+
+.reset-btn {
+    background: #d5b9a5;
+    margin-top: 10px;
+}
+
+#result {
+    display: none;
+    margin-top: 25px;
+    padding: 22px;
+    background: #f3e5d8;
+    border-radius: 15px;
+    text-align: center;
+}
+
+#result h2 {
+    color: #80563e;
+}
+
+.footer {
+    text-align: center;
+    color: #a18470;
+    font-size: 12px;
+    margin-top: 30px;
+    line-height: 1.8;
+}
+
+@media(max-width: 450px) {
+    .container {
+        padding: 20px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .menu {
+        gap: 9px;
+    }
+
+    .dish {
+        padding: 17px 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+        
+
+        <h1>What's for Dinner? ❤️</h1>
+
+        <p>A little menu made with lots of love, just for you.</p>
+    </div>
+
+
+    <!-- TODAY'S DATE -->
+
+    <div class="date">
+        📅 Today's Date: <strong id="todayDate"></strong>
+    </div>
+
+
+    <!-- FOOD CATEGORIES -->
+
+    <h3>🍽️ Choose your food category</h3>
+
+    <div class="category-list" id="categoryList"></div>
+
+
+    <!-- FOOD MENU -->
+
+    <h3 id="categoryTitle">Chicken Menu</h3>
+
+    <p style="font-size:13px;color:#a18470;">
+        You can choose more than one dish. Tap a dish again to unselect it.
+    </p>
+
+    <div class="menu" id="menuList"></div>
+
+
+    <!-- CUSTOM REQUEST -->
+
+    <h3>💭 Craving something else?</h3>
+
+    <p style="font-size:13px;color:#a18470;">
+        Not on the list? Tell me what you want!
+    </p>
+
+    <textarea
+        id="customRequest"
+        placeholder="Example: Nasi lemak, tomyam, or anything you are craving...">
+    </textarea>
+
+
+    <!-- SUBMIT BUTTON -->
+
+    <button class="submit-btn" onclick="submitChoice()">
+        ❤️ Submit My Dinner Choice
+    </button>
+
+
+    <!-- RESET BUTTON -->
+
+    <button class="reset-btn" onclick="resetChoice()">
+        ↻ Reset My Choice
+    </button>
+
+
+    <!-- CONFIRMATION -->
+
+    <div id="result">
+
+        <h2>Yay! Dinner is Decided! 🥰</h2>
+
+        <p>Your choice for today:</p>
+
+        <h3 id="choiceText"></h3>
+
+        <p>Can't wait to cook for you, sayang! ❤️</p>
+
+        <p style="font-size:12px;color:#80563e;">
+            Please press SEND in WhatsApp to confirm your order.
+        </p>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+        Made with love, specially for my favourite person. ❤️
+        <br>
+        Happy tummy, happy marriage! 🥰
+    </div>
+
+</div>
+
+
+<script>
+
+// ===================================
+// 1. FOOD MENU DATABASE
+// ===================================
+
+const menus = {
+
+    "Chicken": {
+        emoji: "🍗",
+        dishes: [
+            "Sambal Ayam",
+            "Ayam Masak Kicap",
+            "Kari Ayam",
+            "Ayam Masak Merah",
+            "Ayam Goreng Kunyit",
+            "Ayam Goreng Berempah",
+            "Ayam Masak Lemak Cili Api",
+            "Ayam Paprik",
+            "Ayam Masak Butter",
+            "Ayam Masak Kurma",
+            "Ayam Goreng Crispy",
+            "Ayam Black Pepper"
+        ]
+    },
+
+    "Seafood and Fish": {
+        emoji: "🦐",
+        dishes: [
+            "Sambal Udang Petai",
+            "Udang Butter",
+            "Udang Masak Lemak",
+            "Udang Goreng Kunyit",
+            "Sambal Sotong",
+            "Sotong Goreng Crispy",
+            "Ikan Siakap Tiga Rasa",
+            "Kari Ikan Bawal",
+            "Ikan Goreng Berlada",
+            "Ikan Masak Kicap",
+            "Sambal Ikan"
+        ]
+    },
+
+    "Meat": {
+        emoji: "🥩",
+        dishes: [
+            "Daging Masak Kicap",
+            "Daging Black Pepper",
+            "Daging Masak Merah",
+            "Daging Dendeng",
+            "Daging Masak Kurma",
+            "Daging Goreng Kunyit",
+            "Daging Paprik",
+            "Daging Masak Kari"
+        ]
+    },
+
+    "Western": {
+        emoji: "🍝",
+        dishes: [
+            "Spaghetti Bolognese",
+            "Spaghetti Carbonara",
+            "Aglio Olio",
+            "Creamy Mushroom Pasta",
+            "Chicken Chop",
+            "Grilled Chicken",
+            "Fish and Chips",
+            "Homemade Burger",
+            "Beef Lasagna",
+            "Buttermilk Chicken Pasta",
+            "Meatball with Mashed Potato"
+        ]
+    },
+
+    "Rice": {
+        emoji: "🍚",
+        dishes: [
+            "Nasi Goreng Kampung",
+            "Nasi Goreng Cina",
+            "Nasi Goreng Tomyam",
+            "Nasi Goreng Pattaya",
+            "Nasi Goreng Seafood",
+            "Nasi Ayam",
+            "Nasi Lemak",
+            "Nasi Goreng Ikan Masin",
+            "Nasi Goreng Paprik",
+            "Nasi Goreng Belacan"
+        ]
+    },
+
+    "Comfort Food": {
+        emoji: "🍲",
+        dishes: [
+            "Sup Ayam",
+            "Sup Daging",
+            "Tomyam Ayam",
+            "Tomyam Seafood",
+            "Telur Dadar",
+            "Telur Masak Kicap",
+            "Sayur Campur",
+            "Kailan Ikan Masin",
+            "Sambal Tempe",
+            "Sambal Kentang Bilis",
+            "Taugeh Goreng"
+        ]
+    }
+
+};
+
+
+// ===================================
+// 2. VARIABLES
+// ===================================
+
+let selectedDishes = [];
+let currentCategory = "Chicken";
+
+const phoneNumber = "60193448241";
+
+
+// ===================================
+// 3. DISPLAY TODAY'S DATE
+// ===================================
+
+document.getElementById("todayDate").textContent =
+    new Date().toLocaleDateString("en-MY", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+
+// ===================================
+// 4. DISPLAY CATEGORIES
+// ===================================
+
+function displayCategories() {
+
+    const categoryList =
+        document.getElementById("categoryList");
+
+    categoryList.innerHTML = "";
+
+    Object.keys(menus).forEach(category => {
+
+        const button = document.createElement("button");
+
+        button.className = "category-btn";
+
+        if (category === currentCategory) {
+            button.classList.add("active");
+        }
+
+        // Emojis appear ONLY on category buttons
+        button.textContent =
+            menus[category].emoji + " " + category;
+
+        button.onclick = function() {
+            changeCategory(category);
+        };
+
+        categoryList.appendChild(button);
+
+    });
+
+}
+
+
+// ===================================
+// 5. CHANGE CATEGORY
+// ===================================
+
+function changeCategory(category) {
+
+    currentCategory = category;
+
+    displayCategories();
+    displayMenu();
+
+}
+
+
+// ===================================
+// 6. DISPLAY FOOD MENU
+// ===================================
+
+function displayMenu() {
+
+    const menuList = document.getElementById("menuList");
+
+    const categoryTitle =
+        document.getElementById("categoryTitle");
+
+    menuList.innerHTML = "";
+
+    categoryTitle.textContent = currentCategory + " Menu";
+
+    menus[currentCategory].dishes.forEach(dish => {
+
+        const card = document.createElement("div");
+
+        card.className = "dish";
+
+        if (selectedDishes.includes(dish)) {
+            card.classList.add("selected");
+        }
+
+        // Food names only - NO emojis
+
+        const name = document.createElement("span");
+
+        name.className = "dish-name";
+
+        name.textContent = dish;
+
+        card.appendChild(name);
+
+        if (selectedDishes.includes(dish)) {
+
+            const label = document.createElement("span");
+
+            label.className = "selection-label";
+
+            label.textContent = "✓ SELECTED";
+
+            card.appendChild(label);
+
+        }
+
+        card.onclick = function() {
+            selectDish(dish);
+        };
+
+        menuList.appendChild(card);
+
+    });
+
+}
+
+
+// ===================================
+// 7. SELECT FOOD
+// ===================================
+
+function selectDish(dish) {
+
+    // Tap once to select; tap again to remove.
+    if (selectedDishes.includes(dish)) {
+        selectedDishes = selectedDishes.filter(item => item !== dish);
+    } else {
+        selectedDishes.push(dish);
+    }
+
+    document.getElementById("result").style.display = "none";
+
+    displayMenu();
+
+}
+
+
+// ===================================
+// 8. SUBMIT DINNER CHOICE
+// ===================================
+
+function submitChoice() {
+
+    const custom =
+        document.getElementById("customRequest").value.trim();
+
+    // Make a separate list so custom requests are included
+    // without replacing the dishes already selected.
+    const finalChoices = [...selectedDishes];
+
+    if (custom !== "") {
+        finalChoices.push("Custom request: " + custom);
+    }
+
+    if (finalChoices.length === 0) {
+
+        alert("Please choose at least one dish or enter a custom request! ❤️");
+
+        return;
+
+    }
+
+    const today =
+        document.getElementById("todayDate").textContent;
+
+    const choiceList = finalChoices
+        .map((dish, index) => (index + 1) + ". " + dish)
+        .join("\n");
+
+    const message =
+        "Hi Sayang!\n\n" +
+        "I've decided today's dinner menu!\n\n" +
+        "Date: " + today + "\n" +
+        "My dinner choices:\n" + choiceList + "\n\n" +
+        "Can't wait for your cooking!\n" +
+        "I Love you!";
+
+    const whatsappURL =
+        "https://wa.me/" +
+        phoneNumber +
+        "?text=" +
+        encodeURIComponent(message);
+
+    document.getElementById("choiceText").textContent =
+        finalChoices.join(" • ");
+
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("result").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    // Open WhatsApp. Your husband still needs to press Send.
+    const whatsappWindow =
+        window.open(whatsappURL, "_blank");
+
+    if (!whatsappWindow) {
+
+        alert(
+            "WhatsApp could not open automatically. " +
+            "Please allow pop-ups or try again."
+        );
+
+    }
+
+}
+
+
+// ===================================
+// 9. RESET EVERYTHING
+// ===================================
+
+function resetChoice() {
+
+    selectedDishes = [];
+
+    document.getElementById("customRequest").value = "";
+
+    document.getElementById("result").style.display = "none";
+
+    displayMenu();
+
+}
+
+
+// ===================================
+// 10. START WEBSITE
+// ===================================
+
+displayCategories();
+displayMenu();
+
+</script>
+
+</body>
+</html>
